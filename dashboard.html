@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FraudShield Pro – Dashboard</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/dashboard.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+    <span class="logo-text">Fraud<span class="logo-accent">Shield</span></span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard',this)">
+      <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+    </a>
+    <a href="#" class="nav-item" data-page="fraud" onclick="showPage('fraud',this)">
+      <i class="fas fa-triangle-exclamation"></i><span>Fraud Detection</span>
+      <span class="nav-badge">Live</span>
+    </a>
+    <a href="#" class="nav-item" data-page="data" onclick="showPage('data',this)">
+      <i class="fas fa-database"></i><span>Transaction Data</span>
+    </a>
+    <a href="#" class="nav-item" data-page="upi" onclick="showPage('upi',this)">
+      <i class="fas fa-mobile-screen"></i><span>UPI Monitor</span>
+    </a>
+    <a href="#" class="nav-item" data-page="charts" onclick="showPage('charts',this)">
+      <i class="fas fa-chart-line"></i><span>Analytics</span>
+    </a>
+    <a href="#" class="nav-item" data-page="alerts" onclick="showPage('alerts',this)">
+      <i class="fas fa-bell"></i><span>Alerts</span>
+      <span class="nav-badge danger" id="alertBadge">3</span>
+    </a>
+    <a href="#" class="nav-item" data-page="settings" onclick="showPage('settings',this)">
+      <i class="fas fa-gear"></i><span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-mini">
+      <div class="avatar" id="sidebarAvatar">A</div>
+      <div>
+        <div class="user-name" id="sidebarName">Admin</div>
+        <div class="user-role">Security Analyst</div>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="logout()"><i class="fas fa-right-from-bracket"></i></button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main-wrapper">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="topbar-left">
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="live-indicator"><span class="live-dot"></span>Live Monitoring</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search transactions..." onkeyup="searchTransactions(this.value)"/>
+      </div>
+      <div class="topbar-time" id="topbarTime"></div>
+      <button class="notif-btn" onclick="showPage('alerts', document.querySelector('[data-page=alerts]'))">
+        <i class="fas fa-bell"></i>
+        <span class="notif-count" id="notifCount">3</span>
+      </button>
+      <div class="user-avatar" id="topbarAvatar">A</div>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <main class="content-area" id="contentArea">
+
+    <!-- ════════ DASHBOARD PAGE ════════ -->
+    <section id="page-dashboard" class="page active">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon accent"><i class="fas fa-credit-card"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Total Transactions</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+            <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> 12.4% today</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon danger"><i class="fas fa-triangle-exclamation"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Fraud Detected</div>
+            <div class="kpi-value" id="kpiFraud">0</div>
+            <div class="kpi-change negative"><i class="fas fa-arrow-up"></i> 3 new</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon success"><i class="fas fa-shield-check"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Transactions Blocked</div>
+            <div class="kpi-value" id="kpiBlocked">0</div>
+            <div class="kpi-change positive"><i class="fas fa-check"></i> Secured</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon warn"><i class="fas fa-percent"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Fraud Rate</div>
+            <div class="kpi-value" id="kpiRate">0%</div>
+            <div class="kpi-change negative"><i class="fas fa-arrow-down"></i> -0.2% vs last week</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple"><i class="fas fa-indian-rupee-sign"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-label">Amount Saved</div>
+            <div class="kpi-value" id="kpiSaved">₹0</div>
+            <div class="kpi-change positive"><i class="fas fa-arrow-up"></i> Protected</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon teal"><i class="fas fa-brain"></i></div>
+          <div class="kpi-body">
+            <div class="kpi-label">ML Accuracy</div>
+            <div class="kpi-value">99.2%</div>
+            <div class="kpi-change positive"><i class="fas fa-robot"></i> AI Active</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card wide">
+          <div class="chart-header">
+            <h3>Transaction Volume vs Fraud (Real-Time)</h3>
+            <div class="chart-legend">
+              <span class="leg"><span class="dot accent"></span>Transactions</span>
+              <span class="leg"><span class="dot danger"></span>Fraud</span>
+            </div>
+          </div>
+          <canvas id="mainChart" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><h3>Fraud by Type</h3></div>
+          <canvas id="donutChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Alerts -->
+      <div class="section-card">
+        <div class="section-header">
+          <h3><i class="fas fa-triangle-exclamation text-danger"></i> Recent Fraud Alerts</h3>
+          <button class="btn-sm" onclick="showPage('alerts', document.querySelector('[data-page=alerts]'))">View All</button>
+        </div>
+        <div id="recentAlerts" class="alerts-list"></div>
+      </div>
+    </section>
+
+    <!-- ════════ FRAUD DETECTION PAGE ════════ -->
+    <section id="page-fraud" class="page">
+      <div class="fraud-layout">
+
+        <!-- Real-time scanner -->
+        <div class="scanner-card">
+          <div class="scanner-header">
+            <h3><i class="fas fa-radar"></i> Real-Time Fraud Scanner</h3>
+            <div class="live-indicator"><span class="live-dot"></span>ML Active</div>
+          </div>
+          <div class="scan-input-grid">
+            <div class="scan-field">
+              <label>Transaction Amount (₹)</label>
+              <input type="number" id="scanAmount" placeholder="e.g. 15000" />
+            </div>
+            <div class="scan-field">
+              <label>UPI ID / Account</label>
+              <input type="text" id="scanUPI" placeholder="user@upi or account no." />
+            </div>
+            <div class="scan-field">
+              <label>Transaction Type</label>
+              <select id="scanType">
+                <option value="UPI">UPI Transfer</option>
+                <option value="NEFT">NEFT</option>
+                <option value="RTGS">RTGS</option>
+                <option value="CARD">Card Payment</option>
+                <option value="WALLET">Wallet</option>
+              </select>
+            </div>
+            <div class="scan-field">
+              <label>Location</label>
+              <input type="text" id="scanLocation" placeholder="City, State" />
+            </div>
+            <div class="scan-field">
+              <label>Device</label>
+              <select id="scanDevice">
+                <option>Mobile</option>
+                <option>Desktop</option>
+                <option>POS Terminal</option>
+                <option>ATM</option>
+              </select>
+            </div>
+            <div class="scan-field">
+              <label>Time of Day</label>
+              <select id="scanTime">
+                <option value="day">Day (6am–9pm)</option>
+                <option value="night">Night (9pm–6am)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-scan" onclick="runFraudScan()">
+            <i class="fas fa-magnifying-glass-chart"></i> Analyze Transaction
+          </button>
+
+          <!-- Result -->
+          <div id="scanResult" class="scan-result" style="display:none">
+            <div class="result-header">
+              <div class="result-score-ring" id="scoreRing">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="12"/>
+                  <circle cx="60" cy="60" r="54" fill="none" id="scoreCircle"
+                    stroke="#00d4ff" stroke-width="12"
+                    stroke-dasharray="339" stroke-dashoffset="339"
+                    stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="score-label">
+                  <div class="score-num" id="scoreNum">0</div>
+                  <div class="score-text">Risk</div>
+                </div>
+              </div>
+              <div class="result-verdict">
+                <div class="verdict-badge" id="verdictBadge">ANALYZING</div>
+                <p id="verdictText">Running ML & ABA algorithms...</p>
+              </div>
+            </div>
+            <div class="risk-factors" id="riskFactors"></div>
+            <div class="algo-breakdown" id="algoBreakdown"></div>
+          </div>
+        </div>
+
+        <!-- Fraud feed -->
+        <div class="fraud-feed-card">
+          <div class="section-header">
+            <h3><i class="fas fa-bolt text-danger"></i> Live Fraud Feed</h3>
+            <span class="live-indicator"><span class="live-dot"></span>Streaming</span>
+          </div>
+          <div id="fraudFeed" class="fraud-feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ DATA PAGE ════════ -->
+    <section id="page-data" class="page">
+      <div class="data-toolbar">
+        <div class="toolbar-left">
+          <h2>Transaction Dataset</h2>
+          <span class="data-badge" id="dataCount">Loading...</span>
+        </div>
+        <div class="toolbar-right">
+          <select id="filterStatus" onchange="filterData()">
+            <option value="all">All Transactions</option>
+            <option value="fraud">Fraud Only</option>
+            <option value="legit">Legitimate Only</option>
+          </select>
+          <select id="filterType" onchange="filterData()">
+            <option value="all">All Types</option>
+            <option value="UPI">UPI</option>
+            <option value="NEFT">NEFT</option>
+            <option value="CARD">Card</option>
+          </select>
+          <button class="btn-sm accent" onclick="exportData()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table" id="dataTable">
+          <thead>
+            <tr>
+              <th>Txn ID</th><th>Amount</th><th>Type</th><th>UPI/Account</th>
+              <th>Time</th><th>Location</th><th>ML Score</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </section>
+
+    <!-- ════════ UPI PAGE ════════ -->
+    <section id="page-upi" class="page">
+      <div class="upi-layout">
+        <div class="upi-simulator">
+          <div class="upi-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <!-- Radar Overlay -->
+              <div id="upiRadar" class="upi-radar-overlay">
+                <div class="radar-circle"></div>
+                <div class="radar-line"></div>
+                <div class="radar-text">Analyzing transaction...</div>
+              </div>
+
+              <div class="upi-header">
+                <i class="fas fa-mobile-screen"></i> UPI Monitor
+                <div class="upi-balance">Bal: ₹45,210</div>
+              </div>
+              
+              <div class="upi-contacts">
+                <div class="contact-avatar" onclick="selectContact('merchant@ybl')">
+                  <img src="https://ui-avatars.com/api/?name=Merchant&background=00e5ff&color=fff" alt="M">
+                  <span>Merchant</span>
+                </div>
+                <div class="contact-avatar" onclick="selectContact('amit@okicici')">
+                  <img src="https://ui-avatars.com/api/?name=Amit&background=7c3aed&color=fff" alt="A">
+                  <span>Amit</span>
+                </div>
+                <div class="contact-avatar" onclick="selectContact('scam2023@upi')">
+                  <img src="https://ui-avatars.com/api/?name=Unknown&background=ff3d3d&color=fff" alt="?">
+                  <span style="color:var(--danger)">Unknown</span>
+                </div>
+              </div>
+
+              <div class="upi-form">
+                <div class="upi-field">
+                  <label>Pay To (UPI ID)</label>
+                  <input type="text" id="upiTo" placeholder="merchant@ybl" />
+                </div>
+                <div class="upi-field">
+                  <label>Amount (₹)</label>
+                  <input type="number" id="upiAmount" placeholder="0.00" />
+                </div>
+                
+                <div class="upi-toggle-row">
+                  <span>Geotag Payment (Security)</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="upiGeotag" checked/>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div class="upi-field">
+                  <input type="text" id="upiNote" placeholder="Add a note..." />
+                </div>
+                
+                <button class="upi-pay-btn" onclick="initiateUPIPayment()">
+                  <i class="fas fa-paper-plane"></i> Pay Now
+                </button>
+              </div>
+              <div id="upiStatus" class="upi-status" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+        <div class="upi-stats">
+          <div class="section-card">
+            <div class="section-header"><h3>UPI Transaction Log</h3></div>
+            <div id="upiLog" class="upi-log"></div>
+          </div>
+          <div class="upi-risk-meter">
+            <div class="chart-header"><h3>UPI Fraud Risk Heat Map</h3></div>
+            <canvas id="upiChart" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ CHARTS PAGE ════════ -->
+    <section id="page-charts" class="page">
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header"><h3>Fraud Detection Trend (30 Days)</h3></div>
+          <canvas id="trendChart" height="250"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><h3>Transaction Amount Distribution</h3></div>
+          <canvas id="amountChart" height="250"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><h3>ML Algorithm Performance</h3></div>
+          <canvas id="mlChart" height="250"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header"><h3>Fraud by Hour of Day</h3></div>
+          <canvas id="hourChart" height="250"></canvas>
+        </div>
+        <div class="chart-card wide">
+          <div class="chart-header"><h3>Geographic Fraud Distribution</h3></div>
+          <canvas id="geoChart" height="200"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════ ALERTS PAGE ════════ -->
+    <section id="page-alerts" class="page">
+      <div class="alerts-toolbar">
+        <h2>Fraud Alerts & Notifications</h2>
+        <button class="btn-sm danger" onclick="clearAlerts()"><i class="fas fa-trash"></i> Clear All</button>
+      </div>
+      <div id="alertsContainer" class="alerts-container"></div>
+    </section>
+
+    <!-- ════════ SETTINGS PAGE ════════ -->
+    <section id="page-settings" class="page">
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3><i class="fas fa-sliders"></i> ML Algorithm Settings</h3>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Random Forest Model</div>
+              <div class="setting-desc">Primary fraud classification</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="updateSetting('rf', this.checked)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">XGBoost Classifier</div>
+              <div class="setting-desc">Gradient boosting detection</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="updateSetting('xgb', this.checked)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Neural Network</div>
+              <div class="setting-desc">Deep learning pattern analysis</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="updateSetting('nn', this.checked)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">ABA Algorithm</div>
+              <div class="setting-desc">Adaptive behavior analysis</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked onchange="updateSetting('aba', this.checked)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Risk Threshold (%)</div>
+              <div class="setting-desc">Flag above this score</div>
+            </div>
+            <input type="range" min="50" max="95" value="75" id="thresholdSlider" onchange="updateThreshold(this.value)"/>
+          </div>
+          <div class="threshold-display">Threshold: <span id="thresholdValue">75</span>%</div>
+        </div>
+        <div class="settings-card">
+          <h3><i class="fas fa-bell"></i> Alert Settings</h3>
+          <div class="setting-item">
+            <div><div class="setting-label">Email Alerts</div><div class="setting-desc">Get email on fraud detection</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked/><span class="slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div><div class="setting-label">SMS Alerts</div><div class="setting-desc">SMS notification for high risk</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked/><span class="slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div><div class="setting-label">Auto-Block</div><div class="setting-desc">Automatically block suspicious txns</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked/><span class="slider"></span></label>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3><i class="fas fa-user-shield"></i> Security Settings</h3>
+          <div class="setting-item">
+            <div><div class="setting-label">OTP Verification</div><div class="setting-desc">Require OTP for every login</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked/><span class="slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div><div class="setting-label">Fingerprint Auth</div><div class="setting-desc">Enable biometric login</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked/><span class="slider"></span></label>
+          </div>
+          <div class="setting-item">
+            <div><div class="setting-label">Face ID</div><div class="setting-desc">Enable facial recognition</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked/><span class="slider"></span></label>
+          </div>
+          <button class="btn-primary" style="margin-top:16px" onclick="showToast('Settings saved!','success')">
+            <i class="fas fa-save"></i> Save Settings
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" onclick="this.classList.remove('show')">
+  <div class="toast-icon" id="toastIcon"></div>
+  <div class="toast-body">
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-msg" id="toastMsg"></div>
+  </div>
+  <div class="toast-progress" id="toastProgress"></div>
+</div>
+
+<!-- UPI OTP Modal -->
+<div id="upiOtpModal" class="modal-overlay" style="display:none">
+  <div class="modal-card" style="max-width:420px">
+    <div style="font-size:2.5rem;margin-bottom:12px">📱</div>
+    <h3>UPI OTP Authorization</h3>
+    <p style="margin-bottom:20px">Enter the 6-digit OTP sent to your registered mobile number to authorize this UPI payment.</p>
+    <div class="otp-inputs" style="margin-bottom:16px">
+      <input type="text" maxlength="1" class="otp-box" id="uotpA" onkeyup="moveUOtp(this,null,'uotpB')"/>
+      <input type="text" maxlength="1" class="otp-box" id="uotpB" onkeyup="moveUOtp(this,'uotpA','uotpC')"/>
+      <input type="text" maxlength="1" class="otp-box" id="uotpC" onkeyup="moveUOtp(this,'uotpB','uotpD')"/>
+      <input type="text" maxlength="1" class="otp-box" id="uotpD" onkeyup="moveUOtp(this,'uotpC','uotpE')"/>
+      <input type="text" maxlength="1" class="otp-box" id="uotpE" onkeyup="moveUOtp(this,'uotpD','uotpF')"/>
+      <input type="text" maxlength="1" class="otp-box" id="uotpF" onkeyup="moveUOtp(this,'uotpE',null)"/>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:16px"><i class="fas fa-info-circle" style="color:var(--accent)"></i> Demo OTP: <strong style="color:var(--accent)">123456</strong></p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn-secondary" onclick="closeUpiOtp()">Cancel</button>
+      <button class="btn-primary" style="flex:1" onclick="verifyUpiOtp()"><i class="fas fa-check"></i> Verify & Pay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Face Detection Modal -->
+<div id="faceModal" class="modal-overlay" style="display:none">
+  <div class="modal-card">
+    <div style="position:relative;width:200px;height:200px;margin:0 auto 20px;border-radius:50%;background:rgba(0,212,255,0.05);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div style="font-size:5rem">😐</div>
+      <div id="faceScanLine" style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scanLine 1.5s infinite"></div>
+    </div>
+    <h3 id="faceModalTitle">Face Detection Active</h3>
+    <p id="faceModalText" style="margin-bottom:16px">Position your face within the frame</p>
+    <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;overflow:hidden;margin-bottom:16px">
+      <div id="faceScanFill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width 0.3s"></div>
+    </div>
+    <button class="btn-secondary" onclick="closeFaceModal()">Cancel</button>
+  </div>
+</div>
+
+<style>
+@keyframes scanLine{0%{top:0%;}100%{top:100%;}}
+.upi-risk-meter{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+</style>
+
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
